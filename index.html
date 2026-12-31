@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<title>Çip masası</title>
+<meta name="claude:search" content="Blackjack ve poker için sanal çip masası. Kasa oyunculara çip yükler, bahisler ve pot burada tutulur, kartlar masada gerçek desteyle dağıtılır. Kırmızı çuha üzerinde renkli kumarhane çipleri. Poker chip tracker, virtual chips, home game bank.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Barlow:wght@500;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--felt:#7d1128;--deep:#570a1a;--line:#a8415a;--ink:#fff6ea;--dim:#f0c3c4;--card:#fff6ea;--on:#2b0710;--go:#ffc93c}
+*{box-sizing:border-box;min-width:0}
+html,body{min-height:100%}
+body{margin:0;background:radial-gradient(ellipse at 50% 0,#96183a,var(--felt) 55%,#680d20) fixed var(--felt);color:var(--ink);font:500 17px/1.4 Barlow,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+#app{max-width:680px;margin:auto;padding:16px 16px 48px}
+h1,h2,.num{font-family:"Alfa Slab One",Rockwell,Georgia,serif;font-weight:400;line-height:1.05;margin:0}
+h1{font-size:44px}h2{font-size:22px}
+p{margin:0}.dim{color:var(--dim)}.sm{font-size:15px}
+button,input{font:inherit;color:inherit}
+button{min-height:48px;border:2px solid var(--line);background:var(--deep);border-radius:12px;padding:8px 14px;font-weight:700;cursor:pointer;touch-action:manipulation}
+button:active{transform:translateY(1px)}button:disabled{opacity:.4;cursor:default}
+button.go{background:var(--go);border-color:var(--go);color:var(--on)}
+button.lt{background:var(--card);border-color:var(--card);color:var(--on)}
+button[aria-pressed=true]{background:var(--card);border-color:var(--card);color:var(--on)}
+:focus-visible{outline:3px solid var(--go);outline-offset:2px}
+input{width:100%;min-height:50px;border-radius:12px;border:2px solid var(--line);background:var(--deep);padding:8px 14px;font-weight:600}
+input::placeholder{color:var(--dim);opacity:.8}
+label{display:grid;gap:4px;font-weight:600}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}.row>.fix{flex:none}
+.wrap{display:flex;flex-wrap:wrap;gap:8px}.wrap>button{flex:1 1 28%}
+.st{display:grid;gap:14px}.st>*{min-width:0}
+header button{white-space:nowrap}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:16px}
+.chip{flex:none!important;width:62px;height:62px;min-height:0;border-radius:50%;padding:0;border:3px solid #fff3;color:#fff;font:400 17px "Alfa Slab One",Rockwell,serif;box-shadow:0 4px 0 #0005;background:radial-gradient(circle,var(--c) 0 52%,#fff 53% 56%,transparent 57%),repeating-conic-gradient(from -11deg,#fff 0 22deg,var(--c) 22deg 60deg)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.me{text-align:center;padding:6px 0}.me .num{font-size:clamp(48px,17vw,76px)}
+.pan{background:var(--deep);border-radius:18px;padding:16px;display:grid;gap:12px}
+.pot{text-align:center}.pot .num{font-size:48px;color:var(--go)}
+.pl{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;text-align:left;padding:12px 14px;align-items:center}
+.pl b{overflow-wrap:anywhere;font-size:18px}.pl .num{font-size:24px;text-align:right}.pl .sm{font-weight:500;color:var(--dim)}.pl .sm+.sm{text-align:right}
+.pl.turn{border-color:var(--go);box-shadow:0 0 0 2px var(--go)}.pl.out{opacity:.5}
+.hand{background:var(--card);color:var(--on);border-radius:14px;padding:12px;display:grid;gap:8px}
+.hand button{background:#fff;border-color:#c9a9a4;padding:6px 4px;font-size:16px}
+.hand .w4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+@media(max-width:430px){.hand .w4{grid-template-columns:1fr 1fr}}
+.req{background:var(--go);color:var(--on);border-radius:14px;padding:12px}.req button{flex:none;border-color:var(--on);background:var(--on);color:var(--card)}
+.list{display:grid;gap:8px}
+ul{list-style:none;margin:0;padding:0}li{padding:8px 0;border-top:1px solid var(--line)}
+.acc{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px 16px}.acc>:nth-child(3n+2),.acc>:nth-child(3n){text-align:right}
+dialog{border:0;padding:20px 16px 28px;width:100%;max-width:680px;margin:auto auto 0;max-height:92%;overflow:auto;background:var(--felt);color:var(--ink);border-radius:22px 22px 0 0}
+dialog::backdrop{background:#20040acc}
+#toast{position:fixed;left:16px;right:16px;bottom:20px;margin:auto;max-width:460px;background:var(--card);color:var(--on);font-weight:700;padding:14px;border-radius:12px;text-align:center;z-index:9}#toast:empty{display:none}
+.qr{background:#fff;padding:12px;border-radius:14px;width:220px;margin:auto}.qr svg{display:block;width:100%;height:auto}
+.hero{display:flex;justify-content:center;padding:30px 0 14px}.hero i{width:112px;height:112px;margin:0 -12px;border-radius:50%;box-shadow:0 8px 0 #0005;background:radial-gradient(circle,var(--c) 0 52%,#fff 53% 56%,transparent 57%),repeating-conic-gradient(from -11deg,#fff 0 22deg,var(--c) 22deg 60deg)}.hero i:nth-child(2){transform:translateY(-18px);z-index:1}
+</style></head><body>
+<main id="app"></main><dialog id="dlg"></dialog><div id="toast" role="status"></div>
+<script>
+{
+const NET=!window.claude&&!/claude|anthropic/.test(location.hostname);
+const BROKERS=location.hostname==='localhost'?['ws://localhost:8888']:['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
+const $=i=>document.getElementById(i),app=$('app'),dlg=$('dlg');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const fmt=n=>Number(n).toLocaleString('tr-TR');
+const sgn=n=>(n>0?'+':'')+fmt(n);
+const rnd=(n,al='abcdefghijkmnpqrstuvwxyz23456789')=>[...crypto.getRandomValues(new Uint8Array(n))].map(x=>al[x%al.length]).join('');
+const store={get(k){try{return JSON.parse(localStorage.getItem('cip-'+k))}catch{return null}},set(k,v){try{v==null?localStorage.removeItem('cip-'+k):localStorage.setItem('cip-'+k,JSON.stringify(v))}catch{}}};
+const hash=s=>{let a=0xdeadbeef,b=0x41c6ce57;for(const c of s){a=Math.imul(a^c.charCodeAt(0),2654435761);b=Math.imul(b^c.charCodeAt(0),1597334677)}a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);return(b>>>0).toString(36)+(a>>>0).toString(36)};
+let tok=store.get('tok');if(!tok){tok=rnd(20);store.set('tok',tok)}
+const ME=hash(tok);
+const CH=[[5,'#c62839'],[10,'#1f63c4'],[25,'#1d8a4c'],[50,'#d8691a'],[100,'#1c1c22'],[500,'#6b35a8']];
+const STREET=['Flop öncesi','Flop','Turn','River'];
+
+/* ---------- oyun kuralları (yalnızca kasa telefonunda çalışır) ---------- */
+let S=null,role=null,code='',hist=[];
+const P=id=>S.p.find(x=>x.id===id);
+const live=()=>S.p.filter(x=>!x.left);
+const inplay=p=>p.hands.reduce((a,b)=>a+b,0)+p.ht;
+const busy=()=>!!S.h||S.p.some(p=>p.hands.length);
+const okN=n=>Number.isInteger(n)&&n>0&&n<=1e7;
+const log=t=>{S.log.unshift({t:Date.now(),x:t});S.log.length=Math.min(S.log.length,30)};
+const newP=(id,name)=>({id,name:name.slice(0,20),bal:0,in:0,hands:[],last:null,hb:0,ht:0,fold:false,acted:false,req:0,left:false});
+const newS=()=>({rev:Date.now(),mode:'bj',phase:'bet',sb:5,bb:10,btn:null,h:null,k:0,p:[],log:[],seen:[]});
+
+const need=(p)=>{const h=S.h;if(p.fold||!p.bal||!h.ids.includes(p.id))return false;
+  return p.hb<h.cur||(!p.acted&&h.ids.some(i=>i!==p.id&&!P(i).fold&&P(i).bal))};
+const after=(id)=>{const n=S.h.ids.length,i=S.h.ids.indexOf(id);return Array.from({length:n},(_,k)=>S.h.ids[(i+1+k)%n])};
+const pots=()=>{const a=S.h.ids.map(P),u=a.filter(p=>!p.fold),lv=[...new Set(u.map(p=>p.ht))].filter(Boolean).sort((x,y)=>x-y);let pr=0;
+  const r=lv.map(l=>{const o={amt:a.reduce((s,p)=>s+Math.min(p.ht,l)-Math.min(p.ht,pr),0),el:u.filter(p=>p.ht>=l).map(p=>p.id)};pr=l;return o});
+  const ex=a.reduce((s,p)=>s+Math.max(0,p.ht-pr),0);if(r.length)r[r.length-1].amt+=ex;return r};
+const potSum=()=>S.h?S.h.ids.reduce((s,i)=>s+P(i).ht,0):0;
+const pay=(p,n)=>{const w=p.map(P);const each=Math.floor(n/w.length);let r=n-each*w.length;w.forEach(x=>{x.bal+=each+(r-->0?1:0)})};
+const endHand=()=>{S.p.forEach(p=>{p.hb=p.ht=0;p.fold=p.acted=false});S.h=null};
+const put=(p,n)=>{n=Math.min(n,p.bal);p.bal-=n;p.hb+=n;p.ht+=n};
+const advance=(from)=>{const h=S.h,u=h.ids.filter(i=>!P(i).fold);
+  if(u.length===1){const n=potSum();P(u[0]).bal+=n;log(`${P(u[0]).name} potu aldı: ${fmt(n)}`);return endHand()}
+  let nx=after(from).find(i=>need(P(i)));
+  if(nx){h.turn=nx;return}
+  if(h.st<3&&u.filter(i=>P(i).bal).length>1){h.st++;h.cur=0;h.min=S.bb;h.ids.forEach(i=>{P(i).hb=0;P(i).acted=false});
+    h.turn=after(S.btn).find(i=>need(P(i)));return}
+  h.turn=null;h.show=true;
+  const ps=pots(),top=ps[ps.length-1];
+  if(top&&top.el.length===1&&ps.length>1){const p=P(top.el[0]),lv=Math.max(...u.filter(i=>i!==p.id).map(i=>P(i).ht));p.bal+=top.amt;h.ids.forEach(i=>{P(i).ht=Math.min(P(i).ht,lv)});log(`${p.name}: rakipsiz kalan ${fmt(top.amt)} ona verildi`)}
+};
+const bjDone=()=>{if(!S.p.some(p=>p.hands.length))S.phase='bet'};
+const RES={l:['Kaybetti',b=>0],t:['Berabere',b=>b],w:['Kazandı',b=>2*b],b:['Blackjack',b=>b+Math.round(1.5*b)]};
+const settle=(p,i,r)=>{const b=p.hands[i],g=RES[r][1](b);p.bal+=g;p.hands.splice(i,1);p.last=(p.last||0)+g-b;log(`${p.name} ${RES[r][0].toLocaleLowerCase('tr')}: ${sgn(g-b)}`)};
+
+/* oyuncu hareketleri: hata varsa metin döner */
+const act={
+  bet(p,n){if(S.mode!=='bj'||S.phase!=='bet')return'Bahisler kapalı';if(!okN(n))return'Geçersiz bahis';const old=p.hands[0]||0;if(n>p.bal+old)return'Yeterli çip yok';p.bal+=old-n;p.hands=[n];p.last=null},
+  unbet(p){if(S.phase!=='bet'||!p.hands.length)return'Bahis geri alınamaz';p.bal+=p.hands[0];p.hands=[]},
+  dbl(p,i){const b=p.hands[i];if(S.phase!=='play'||!b)return'Şu an olmaz';if(p.bal<b)return'Yeterli çip yok';p.bal-=b;p.hands[i]*=2;log(`${p.name} double: ${fmt(2*b)}`)},
+  split(p,i){const b=p.hands[i];if(S.phase!=='play'||!b)return'Şu an olmaz';if(p.hands.length>3)return'En fazla 4 el';if(p.bal<b)return'Yeterli çip yok';p.bal-=b;p.hands.splice(i,0,b);log(`${p.name} split`)},
+  req(p,n){if(n!==0&&!okN(n))return'Geçersiz tutar';p.req=n},
+  pk(p,v){const h=S.h;if(!h||h.turn!==p.id)return'Sıra sende değil';
+    const call=h.cur-p.hb;
+    if(v==='fold'){p.fold=true;log(`${p.name} pas geçti`)}
+    else if(v==='call'){log(call?`${p.name} gördü: ${fmt(Math.min(call,p.bal))}`:`${p.name} check`);put(p,call)}
+    else{if(!Number.isInteger(v)||v<=h.cur)return'Artırma çok düşük';if(p.acted)return'Tekrar artıramazsın, gör ya da pas geç';
+      const mx=p.hb+p.bal;if(v>mx)return'Yeterli çip yok';if(v<h.cur+h.min&&v!==mx)return`En az ${fmt(h.cur+h.min)} yapmalısın`;
+      if(v-h.cur>=h.min){h.min=v-h.cur;h.ids.forEach(i=>P(i).acted=false)}
+      put(p,v-p.hb);h.cur=v;log(`${p.name} ${p.bal?fmt(v)+' yaptı':'ALL-IN: '+fmt(v)}`)}
+    p.acted=true;advance(p.id)}
+};
+/* kasa hareketleri */
+const adm={
+  load(p,n){if(!okN(n))return'Tutar yaz';if(S.h&&S.h.ids.includes(p.id))return'El bitince yükle';p.bal+=n;p.in+=n;p.req=0;log(`${p.name} +${fmt(n)} yüklendi`)},
+  cash(p,n){if(!okN(n))return'Tutar yaz';if(S.h&&S.h.ids.includes(p.id))return'El bitince al';if(n>p.bal)return'O kadar çipi yok';p.bal-=n;p.in-=n;log(`${p.name} ${fmt(n)} bozdurdu`)},
+  up(p){if(S.h)return'El bitince değiştir';const i=S.p.indexOf(p);let j=i-1;while(j>=0&&S.p[j].left)j--;if(j<0)return'Zaten en başta';S.p.splice(i,1);S.p.splice(j,0,p)},
+  kick(p){if(inplay(p))return'Önce eli bitir';if(p.bal)return'Önce çiplerini bozdur';p.left=true;p.req=0},
+  add(_,name){name=(name||'').trim();if(!name)return'İsim yaz';S.p.push(newP(rnd(12),name))},
+  self(){const o=P(ME);if(o)o.left=false;else S.p.push(newP(ME,store.get('name')||'Kasa'))},
+  mode(_,m){if(busy())return'Önce eli bitir';S.mode=m;S.phase='bet'},
+  close(){if(!S.p.some(p=>p.hands.length))return'Henüz bahis yok';S.phase='play';S.p.forEach(p=>p.last=null)},
+  res(p,v){const[i,r]=v.split(':');if(S.phase!=='play'||!p.hands[+i]||!RES[r])return'Olmadı';settle(p,+i,r);bjDone()},
+  all(_,r){if(S.phase!=='play')return'Önce bahisleri kapat';S.p.forEach(p=>{while(p.hands.length)settle(p,0,r)});bjDone()},
+  blinds(_,v){if(S.h)return'El bitince değiştir';const[a,b]=v;if(!okN(a)||!okN(b)||a>b)return'Blind tutarları hatalı';S.sb=a;S.bb=b},
+  deal(){if(S.h)return'El sürüyor';const a=live().filter(p=>p.bal>0);if(a.length<2)return'Çipi olan en az 2 oyuncu lazım';
+    const all=S.p.map(p=>p.id),bi=all.indexOf(S.btn),ids=a.map(p=>p.id);
+    S.btn=[...all.slice(bi+1),...all.slice(0,bi+1)].find(i=>ids.includes(i));
+    S.p.forEach(p=>{p.hb=p.ht=0;p.fold=p.acted=false});
+    S.h={ids,st:0,cur:S.bb,min:S.bb,turn:null,show:false};
+    const o=after(S.btn),s=ids.length===2?S.btn:o[0],b=ids.length===2?o[0]:o[1];
+    put(P(s),S.sb);put(P(b),S.bb);S.h.s=s;S.h.b=b;log('Yeni el başladı');advance(b)},
+  win(_,sel){const h=S.h;if(!h||!h.show)return'Olmadı';const ps=pots();
+    if(ps.some((o,i)=>!(sel[i]||[]).length||sel[i].some(x=>!o.el.includes(x))))return'Her pot için kazananı seç';
+    const ord=after(S.btn);ps.forEach((o,i)=>{const w=ord.filter(x=>sel[i].includes(x));pay(w,o.amt);log(`${w.map(x=>P(x).name).join(', ')} kazandı: ${fmt(o.amt)}`)});endHand()},
+  cancel(){if(!S.h)return'El yok';S.h.ids.forEach(i=>{const p=P(i);p.bal+=p.ht});log('El iptal, çipler iade');endHand()}
+};
+const tx=(f)=>{const b=JSON.stringify(S);const e=f();if(e){S=JSON.parse(b);return e}hist.push(b);if(hist.length>40)hist.shift();S.k++;commit()};
+const commit=()=>{S.rev++;store.set('host',{code,S});send();render()};
+const undo=()=>{if(!hist.length)return toast('Geri alınacak bir şey yok');const{rev,seen,k,p}=S;S=JSON.parse(hist.pop());S.rev=rev;S.seen=seen;S.k=k+1;
+  p.forEach(x=>{if(!P(x.id)&&!x.bal&&!x.in)S.p.push(newP(x.id,x.name))});commit();toast('Son işlem geri alındı')};
+
+/* ---------- bağlantı ---------- */
+let cl=[],seenAt={},pend={},gotAt=0;
+const topic=d=>`cipmasasi/v1/${code}/${d}`;
+const pub=(d,o)=>{const m=JSON.stringify(o);cl.forEach(c=>c.connected&&c.publish(topic(d),m))};
+const online=id=>id===ME&&role==='host'||Date.now()-(seenAt[id]||0)<16000;
+const send=()=>{if(role==='host'&&NET)pub('down',{...S,on:S.p.filter(p=>online(p.id)).map(p=>p.id)})};
+const hi=()=>pub('up',{t:'hi',tok,name:store.get('name')||'Oyuncu'});
+const script=u=>new Promise((r,j)=>{const s=document.createElement('script');s.src=u;s.onload=r;s.onerror=j;document.head.append(s)});
+const recv=(d,raw)=>{let m;try{m=JSON.parse(raw)}catch{return}
+  if(role==='host'&&d==='up'){if(typeof m.tok!=='string')return;const id=hash(m.tok),was=online(id);seenAt[id]=Date.now();let p=P(id);
+    if(m.t==='hi'){if(!p){S.p.push(newP(id,String(m.name||'Oyuncu')));log(`${String(m.name).slice(0,20)} masaya oturdu`);commit()}else if(p.left&&m.sit){p.left=false;commit()}else{send();if(!was)render()}return}
+    if(!p||p.left||typeof m.id!=='string'||S.seen.some(x=>x[0]===m.id))return send();
+    let e;if(!Object.hasOwn(act,m.a))e='Olmadı';else if(m.a==='pk'&&m.k!==S.k)e='Masa değişti, tekrar dene';else{e=tx(()=>act[m.a](p,m.v))}
+    S.seen.unshift([m.id,e||'']);S.seen.length=Math.min(S.seen.length,40);commit()}
+  if(role==='player'&&d==='down'){gotAt=Date.now();if(S&&m.rev<S.rev)return;const ch=!S||m.rev!==S.rev||String(m.on)!==String(S.on);S=m;
+    for(const[i,e]of S.seen)if(pend[i]){delete pend[i];if(e)toast(e)}
+    if(ch)render()}};
+const connect=async()=>{if(!NET)return;try{if(!window.mqtt)await script('mqtt.min.js')}catch{return toast('Bağlantı dosyası yüklenemedi')}
+  cl.forEach(c=>c.end(true));const t=topic(role==='host'?'up':'down');
+  cl=BROKERS.map(u=>{const c=mqtt.connect(u,{reconnectPeriod:2500,connectTimeout:8000,keepalive:20,clean:true});
+    c.on('connect',()=>{c.subscribe(t,()=>role==='host'?send():hi());status()});c.on('close',status);c.on('error',()=>{});
+    c.on('message',(tp,b)=>recv(tp.split('/').pop(),b.toString()));return c})};
+let lastOk=null;
+const ok=()=>role==='host'?cl.some(c=>c.connected):Date.now()-gotAt<14000;
+const status=()=>{const o=ok();if(o!==lastOk){lastOk=o;render()}};
+let onKey='';
+setInterval(()=>{if(!role||!NET)return;if(role==='host'){send();const k=S.p.map(p=>online(p.id)).join();if(k!==onKey){onKey=k;render()}}else hi();status()},5000);
+setInterval(()=>{for(const i in pend){const x=pend[i];if(Date.now()-x.at>12000){delete pend[i];toast('Kasaya ulaşılamadı, tekrar dene');render()}else pub('up',x.m)}},1500);
+const wake=()=>{if(role&&navigator.wakeLock)navigator.wakeLock.request('screen').catch(()=>{})};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible'||!role)return;wake();cl.forEach(c=>{if(!c.connected)c.reconnect()});role==='host'?send():hi()});
+const doAct=(id,a,v)=>{if(role==='host'){const e=tx(()=>act[a](P(id),v));if(e)toast(e);return!e}
+  if(Object.keys(pend).length)return false;const m={t:'act',tok,id:rnd(10),a,v,k:S.k};pend[m.id]={m,at:Date.now()};pub('up',m);render();return true};
+
+/* ---------- ekran ---------- */
+const ui={f:{},draft:{},sheet:null,sel:{},ask:null};
+let tt;const toast=x=>{$('toast').textContent=x;clearTimeout(tt);tt=setTimeout(()=>$('toast').textContent='',2800)};
+const B=(a,v,t,c='',x='')=>`<button data-a="${a}" data-v="${esc(v)}" class="${c}" ${x}>${t}</button>`;
+const F=(id,ph,num,x='')=>`<input id="${id}" placeholder="${ph}" value="${esc(ui.f[id]??'')}" autocomplete="off" aria-label="${ph}" ${num?'inputmode="numeric" maxlength="8"':'maxlength="20"'} ${x}>`;
+const nf=id=>parseInt(String(ui.f[id]||'').replace(/\D/g,''),10)||0;
+const chips=pid=>`<div class="chips">${CH.map(([n,c])=>`<button class="chip" style="--c:${c}" data-a="chip" data-v="${esc(pid)}:${n}" aria-label="${n} ekle">${n}</button>`).join('')}</div>`;
+const panel=p=>{const d=ui.draft[p.id]||0,w=Object.keys(pend).length?'disabled':'';
+  if(S.mode==='bj'){
+    if(S.phase==='bet')return`<section class="pan"><div class="pot"><p>${p.hands.length?'Masadaki bahis':'Bahsin'}</p><p class="num">${fmt(d||p.hands[0]||0)}</p>${p.last!=null&&!p.hands.length?`<p class="dim">Son el: ${sgn(p.last)}</p>`:''}</div>${chips(p.id)}
+      <div class="row">${B('clr',p.id,'Sıfırla')}${B('allin',p.id,'Hepsi')}</div>
+      ${d?B('bet',p.id,`${fmt(d)} bahis koy`,'go',w):p.hands.length?B('unbet',p.id,'Bahsi geri al','',w):'<p class="dim sm" style="text-align:center">Çiplere dokunarak bahsini hazırla</p>'}</section>`;
+    return p.hands.length?p.hands.map((b,i)=>`<section class="pan"><div class="pot"><p>${p.hands.length>1?`${i+1}. el`:'Bahsin'}</p><p class="num">${fmt(b)}</p></div><div class="row">${B('dbl',p.id+':'+i,'Double','',p.bal<b?'disabled':w)}${B('split',p.id+':'+i,'Split','',p.bal<b||p.hands.length>3?'disabled':w)}</div></section>`).join(''):`<section class="pan"><p>Bu elde bahsin yok. Sonraki eli bekle.${p.last!=null?` Sonuç: ${sgn(p.last)}`:''}</p></section>`}
+  const h=S.h;if(!h)return'<section class="pan"><p>El başlamadı. Kasa yeni eli başlatacak.</p></section>';
+  if(!h.ids.includes(p.id))return'<section class="pan"><p>Bu elde yoksun. Sonraki elde girersin.</p></section>';
+  if(p.fold)return'<section class="pan"><p>Pas geçtin.</p></section>';
+  if(h.show)return'<section class="pan"><p>Kartları açın. Kasa kazananı seçecek.</p></section>';
+  if(h.turn!==p.id)return`<section class="pan"><p>Sıra ${esc(P(h.turn).name)} oyuncusunda.${p.bal?'':' Sen all-in’sin.'}</p></section>`;
+  const call=Math.min(h.cur-p.hb,p.bal),mx=p.hb+p.bal,mn=Math.min(h.cur+h.min,mx),to=Math.min(mx,h.cur+d),can=!p.acted&&mx>h.cur;
+  return`<section class="pan"><h2>Sıra sende</h2><div class="row">${B('fold',p.id,'Pas','',w)}${B('call',p.id,call?`Gör ${fmt(call)}`:'Check','lt',w)}</div>
+    ${can?`${chips(p.id)}<div class="row">${B('clr',p.id,'Sıfırla')}${B('allin',p.id,'All-in')}</div>${B('raise',p.id+':'+(d?to:mn),`${h.cur?'Artır, toplam':'Bahis'} ${fmt(d?to:mn)}`,'go',w||(d&&to<mn?'disabled':''))}<p class="dim sm">En az ${fmt(mn)}. Çiplere dokunarak yükselt.</p>`:''}</section>`};
+const board=()=>S.mode==='pk'&&S.h?`<div class="pot"><p>Pot, ${S.h.show?'kartlar açılıyor':STREET[S.h.st]}</p><p class="num">${fmt(potSum())}</p></div>`:'';
+const tag=p=>{const h=S.h,a=[];if(S.mode==='pk'){if(S.btn===p.id)a.push('Dağıtıcı');if(h){if(h.s===p.id)a.push('Small blind');if(h.b===p.id)a.push('Big blind');if(p.fold)a.push('Pas');else if(h.ids.includes(p.id)&&!p.bal)a.push('All-in')}}
+  if(NET&&!(role==='host'?online(p.id):S.on?.includes(p.id)))a.push('telefonu bağlı değil');return a.join(', ')};
+const plist=(btn)=>live().map(p=>{const bet=p.hands.reduce((a,b)=>a+b,0)||p.hb,c='pl '+(S.h?.turn===p.id?'turn ':'')+(p.fold?'out':''),i=`<b>${esc(p.name)}</b><span class="num">${fmt(p.bal)}</span><span class="sm">${tag(p)}</span><span class="sm">${bet?'Bahis '+fmt(bet):p.last!=null&&S.mode==='bj'?'Son el '+sgn(p.last):''}</span>`;
+  return btn?B('open','p:'+p.id,i,c):`<div class="${c}" style="border:2px solid var(--line);border-radius:12px">${i}</div>`}).join('');
+const logs=()=>S.log.length?`<section><h2 style="margin-bottom:8px">Son hareketler</h2><ul>${S.log.slice(0,8).map(l=>`<li class="sm">${new Date(l.t).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})}  ${esc(l.x)}</li>`).join('')}</ul></section>`:'';
+
+const vHome=()=>{const h=store.get('host');return`<div class="hero">${['#1f63c4','#1c1c22','#1d8a4c'].map(c=>`<i style="--c:${c}"></i>`).join('')}</div><div class="st"><h1>Çip masası</h1><p>Kartlar sizden, çipler buradan. Blackjack ve poker.</p>
+  ${h?B('resume','','Kurduğum masaya dön','go'):''}
+  <label>Adın${F('name','Adın')}</label>
+  ${NET?`<section class="pan"><label>Masa kodu${F('code','Örnek: k7m2px',0,'autocapitalize="none"')}</label>${B('join','','Masaya katıl',h?'':'go')}</section>`:''}
+  ${B('host','','Masa kur, kasa benim',NET||h?'':'go')}
+  ${NET?'':'<p class="dim sm">Bu sürüm tek telefonla çalışır: kasa telefonu herkesin çipini tutar.</p>'}</div>`};
+const vHost=()=>{const l=live(),me=P(ME),rq=l.filter(p=>p.req);let m='';
+  if(S.mode==='bj'){m=S.phase==='bet'?B('adm','close','Bahisleri kapat, kartları dağıt','go',l.some(p=>p.hands.length)?'':'disabled'):
+    `<div class="list">${l.flatMap(p=>p.hands.map((b,i)=>`<div class="hand"><div class="row"><b>${esc(p.name)}${p.hands.length>1?`, ${i+1}. el`:''}</b><span class="num fix" style="font-size:22px">${fmt(b)}</span></div><div class="w4">${Object.keys(RES).map(r=>B('res',p.id+':'+i+':'+r,RES[r][0])).join('')}</div><div class="row">${B('dbl',p.id+':'+i,'Double','',p.bal<b?'disabled':'')}${B('split',p.id+':'+i,'Split','',p.bal<b?'disabled':'')}</div></div>`)).join('')}</div><div class="row">${B('all','w','Kasa battı, kalanlar kazandı')}${B('all','l','Kalanlar kaybetti')}</div>`}
+  else if(!S.h)m=B('adm','deal','Yeni el başlat','go')+B('open','blinds',`Blindlar ${fmt(S.sb)} / ${fmt(S.bb)}`);
+  else if(S.h.show)m=pots().map((o,i)=>`<section class="pan"><h2>${i?`Yan pot ${i}`:'Ana pot'}: ${fmt(o.amt)}</h2><p class="sm dim">Kazananı seç. Berabereyse birden fazla seç.</p><div class="wrap">${o.el.map(x=>B('sel',i+':'+x,esc(P(x).name),'',`aria-pressed="${!!ui.sel[i]?.includes(x)}"`)).join('')}</div></section>`).join('')+B('win','','Potu dağıt','go');
+  return`<header><div>${NET?`<p class="sm dim">Masa ${ok()?'':'(bağlanıyor)'}</p><h2>${code}</h2>`:'<h2>Çip masası</h2>'}</div><div class="row">${NET?B('open','invite','Davet et','lt'):''}${B('open','menu','Menü')}</div></header><div class="st">
+  <div class="row">${B('adm2','mode:bj','Blackjack','',`aria-pressed="${S.mode==='bj'}"`)}${B('adm2','mode:pk','Poker','',`aria-pressed="${S.mode==='pk'}"`)}</div>
+  ${rq.map(p=>`<div class="req row"><b>${esc(p.name)} ${fmt(p.req)} çip istiyor</b>${B('okreq',p.id,'Yükle')}${B('noreq',p.id,'Reddet')}</div>`).join('')}
+  ${board()}${m}${me&&!me.left&&!(S.mode==='bj'&&S.phase==='play')?`<h2>Senin çipin: ${fmt(me.bal)}</h2>${panel(me)}`:''}
+  ${l.length?`<p class="dim sm">Çip yüklemek veya yerine oynamak için oyuncuya dokun.</p><div class="list">${plist(1)}</div>`:`<section class="pan"><h2>Masa boş</h2><p>${NET?'Davet linkini gönder ya da oyuncuları elle ekle.':'Oyuncuları ekle, sonra çiplerini yükle.'}</p></section>`}
+  <div class="row">${B('open','add','Oyuncu ekle',l.length?'':'go')}${B('undo','','Geri al','',hist.length?'':'disabled')}</div>${logs()}</div>`};
+const vPlayer=()=>{const me=S&&P(ME);if(!me)return`<div class="st" style="padding-top:60px"><h1>Masa ${esc(code)}</h1><p>Kasaya bağlanılıyor. Kasa telefonunda masa açık olmalı.</p>${B('leave','','Vazgeç')}</div>`;
+  if(me.left)return`<div class="st" style="padding-top:60px"><h1>Masadan kalktın</h1>${B('sit','','Tekrar otur','go')}${B('leave','','Çık')}</div>`;
+  return`<header><div><p class="sm dim">Masa ${esc(code)}</p><h2>${esc(me.name)}</h2></div>${B('open','ask','Çip iste','lt')}</header><div class="st">
+  ${ok()?'':'<div class="req"><b>Bağlantı koptu, tekrar deneniyor</b></div>'}
+  <div class="me"><p>Çipin</p><p class="num">${fmt(me.bal)}</p>${me.req?`<p class="dim">${fmt(me.req)} çip isteği kasada bekliyor</p>`:''}</div>
+  ${board()}${me.bal||inplay(me)?panel(me):'<section class="pan"><p>Çipin yok. Parayı kasaya ver, kasa yüklesin.</p></section>'}<h2>Masa</h2><div class="list">${plist(0)}</div>${logs()}${B('leave','','Masadan çık')}</div>`};
+const link=()=>location.href.split('#')[0]+'#'+code;
+const QA=[50,100,200,500,1000];
+const vSheet=()=>{const s=ui.sheet,x=B('shut','','Kapat');
+  if(s==='add')return`<div class="st"><h2>Oyuncu ekle</h2>${F('pname','İsim')}${B('addp','','Ekle','go')}${P(ME)&&!P(ME).left?'':B('adm','self','Beni de oyuncu yap')}${x}</div>`;
+  if(s==='ask')return`<div class="st"><h2>Kaç çip istiyorsun?</h2><div class="wrap">${QA.map(n=>B('ask',n,fmt(n))).join('')}</div><div class="row">${F('askn','Başka tutar',1)}${B('ask','f','İste','go fix')}</div>${x}</div>`;
+  if(s==='blinds')return`<div class="st"><h2>Blindlar</h2><div class="row"><label>Small blind${F('sb','Small blind',1)}</label><label>Big blind${F('bb','Big blind',1)}</label></div>${B('blinds','','Kaydet','go')}${x}</div>`;
+  if(s==='invite'){let q='';try{const c=qrcode(0,'M');c.addData(link());c.make();q=`<div class="qr">${c.createSvgTag({scalable:true,margin:0})}</div>`}catch{}
+    return`<div class="st" style="text-align:center"><h2>Masa kodu: ${code}</h2>${q}<p class="sm" style="overflow-wrap:anywhere">${esc(link())}</p>${B('share','','Linki gönder','go')}${x}</div>`}
+  if(s==='menu')return`<div class="st"><h2>Hesap</h2>${S.p.length?`<div class="acc sm"><b>Oyuncu</b><b>Alacağı</b><b>Kâr / zarar</b>${S.p.map(p=>{const t=p.bal+inplay(p);return`<span>${esc(p.name)}</span><span>${fmt(t)}</span><b>${sgn(t-p.in)}</b>`}).join('')}</div><p>Kasanın kârı: <b>${sgn(S.p.reduce((a,p)=>a+p.in-p.bal-inplay(p),0))}</b></p><p class="dim sm">Alacağı: oyuncu şimdi kalkarsa kasadan vereceğin para. 1 çip = 1 ₺.</p>`:'<p>Henüz oyuncu yok.</p>'}
+    ${S.h?B('sure','cancel',ui.ask==='cancel'?'Emin misin? Dokun, el iptal olsun':'Eli iptal et, çipleri iade et'):''}${B('sure','end',ui.ask==='end'?'Emin misin? Dokun, masa silinsin':'Masayı kapat ve sil')}${x}</div>`;
+  if(s?.startsWith('p:')){const p=P(s.slice(2));if(!p||p.left)return'';
+    return`<div class="st"><div class="row"><h2>${esc(p.name)}</h2><span class="num fix" style="font-size:32px">${fmt(p.bal)}</span></div>
+    <section class="pan"><h2>Çip yükle</h2><div class="wrap">${QA.map(n=>B('load',p.id+':'+n,'+'+fmt(n),'lt')).join('')}</div>${F('amt','Başka tutar',1)}<div class="row">${B('load',p.id+':f','Yükle','go')}${B('cash',p.id,'Bozdur')}</div><p class="sm dim">Net verdiği para: ${fmt(p.in)}. Bozdur: çipi siler, parasını sen verirsin.</p></section>
+    ${p.id===ME||S.mode==='bj'&&S.phase==='play'?'':`<h2>Onun yerine oyna</h2>${panel(p)}`}<div class="row">${B('padm','up:'+p.id,'Sırada öne al')}${B('padm','kick:'+p.id,'Masadan kaldır')}</div>${x}</div>`}
+  return''};
+const paint=(el,h)=>{if(el._h===h)return;const a=document.activeElement,id=el.contains(a)&&a.id,s=id&&a.selectionStart;el._h=h;el.innerHTML=h;if(id&&$(id)){$(id).focus();try{$(id).setSelectionRange(s,s)}catch{}}};
+const render=()=>{paint(app,!role?vHome():role==='host'?vHost():vPlayer());const h=ui.sheet?vSheet():'';if(h){paint(dlg,h);if(!dlg.open)dlg.showModal()}else{ui.sheet=null;if(dlg.open)dlg.close();dlg._h=null}};
+dlg.addEventListener('close',()=>{ui.sheet=null;ui.ask=null});
+dlg.addEventListener('click',e=>{if(e.target===dlg&&e.clientY<dlg.getBoundingClientRect().top)dlg.close()});
+document.addEventListener('input',e=>{ui.f[e.target.id]=e.target.value;const el=e.target.closest('dialog')||app;el._h=null});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='pname')click('addp')});
+const A=(k,p,v)=>{const e=tx(()=>adm[k](p,v));if(e)toast(e);return!e};
+const name=()=>{const n=(ui.f.name||'').trim();if(!n){toast('Önce adını yaz');$('name')?.focus();return false}store.set('name',n);return true};
+const start=(r,c)=>{role=r;code=c;gotAt=0;lastOk=null;if(r==='player'){S=null;store.set('room',c)}connect();wake();render();scrollTo(0,0)};
+const click=async(a,v='')=>{const[x,y,z]=v.split(':');
+  switch(a){
+  case'host':if(!name())return;if(store.get('host')&&ui.ask!=='new'){ui.ask='new';return toast('Eski masan silinir. Eminsen tekrar dokun')}ui.ask=null;S=newS();hist=[];code='';start('host',rnd(6));store.set('host',{code,S});break;
+  case'resume':{const h=store.get('host');S=h.S;start('host',h.code);break}
+  case'join':{const c=(ui.f.code||'').trim().toLowerCase();if(!name())return;if(!/^[a-z0-9]{6}$/.test(c))return toast('Kod 6 karakter');start('player',c);break}
+  case'leave':role=null;store.set('room',null);cl.forEach(c=>c.end(true));cl=[];S=null;pend={};render();break;
+  case'sit':pub('up',{t:'hi',tok,name:store.get('name'),sit:1});break;
+  case'open':ui.sheet=v;ui.ask=null;ui.f.amt='';if(v==='blinds'){ui.f.sb=S.sb;ui.f.bb=S.bb}if(v==='invite'&&!window.qrcode)try{await script('qrcode.js')}catch{}render();dlg.scrollTop=0;break;
+  case'shut':dlg.close();break;
+  case'undo':undo();break;
+  case'chip':{const p=P(x),lim=S.mode==='pk'?p.hb+p.bal-S.h.cur:p.bal+(p.hands[0]||0);ui.draft[x]=Math.min((ui.draft[x]||0)+ +y,lim);render();break}
+  case'clr':ui.draft[x]=0;render();break;
+  case'allin':{const p=P(x);ui.draft[x]=S.mode==='pk'?p.hb+p.bal-S.h.cur:p.bal+(p.hands[0]||0);render();break}
+  case'bet':if(doAct(x,'bet',ui.draft[x])){ui.draft[x]=0;render()}break;
+  case'unbet':doAct(x,'unbet');break;
+  case'dbl':case'split':doAct(x,a,+y);break;
+  case'fold':case'call':ui.draft[x]=0;doAct(x,'pk',a);if(role==='host')dlg.close();break;
+  case'raise':ui.draft[x]=0;if(doAct(x,'pk',+y)&&role==='host')dlg.close();break;
+  case'ask':{const n=v==='f'?nf('askn'):+v;if(!okN(n))return toast('Tutar yaz');if(doAct(ME,'req',n)){dlg.close();toast('Kasaya iletildi')}break}
+  case'adm':if(A(x)&&x==='self')dlg.close();if(x==='deal')ui.sel={};break;
+  case'adm2':A(x,null,y);break;
+  case'padm':A(x,P(y));break;
+  case'res':A('res',P(x),y+':'+z);break;
+  case'all':A('all',null,v);break;
+  case'sel':{const s=ui.sel[x]||(ui.sel[x]=[]);s.includes(y)?s.splice(s.indexOf(y),1):s.push(y);render();break}
+  case'win':if(A('win',null,ui.sel)){ui.sel={};render()}break;
+  case'okreq':A('load',P(x),P(x).req);break;
+  case'noreq':P(x).req=0;commit();break;
+  case'addp':if(A('add',null,ui.f.pname)){ui.f.pname='';dlg._h=null;render();$('pname')?.focus();toast('Eklendi')}break;
+  case'load':if(A('load',P(x),y==='f'?nf('amt'):+y)){ui.f.amt='';dlg._h=null;render();toast('Yüklendi')}break;
+  case'cash':if(A('cash',P(x),nf('amt'))){ui.f.amt='';dlg._h=null;render();toast('Bozduruldu')}break;
+  case'blinds':if(A('blinds',null,[nf('sb'),nf('bb')]))dlg.close();break;
+  case'share':if(navigator.share)navigator.share({title:'Çip masası',url:link()}).catch(()=>{});else navigator.clipboard.writeText(link()).then(()=>toast('Link kopyalandı'),()=>toast('Linki elle kopyala'));break;
+  case'sure':if(ui.ask!==v){ui.ask=v;return render()}ui.ask=null;if(v==='cancel')A('cancel');else{store.set('host',null);cl.forEach(c=>c.end(true));cl=[];role=null;S=null;hist=[]}dlg.close();render();break;
+  }};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)click(b.dataset.a,b.dataset.v)});
+ui.f.name=store.get('name')||'';
+const hs=location.hash.slice(1).toLowerCase(),own=store.get('host'),inv=/^[a-z0-9]{6}$/.test(hs)?hs:'';
+if(inv)ui.f.code=inv;
+if(own&&(!inv||inv===own.code)){S=own.S;start('host',own.code)}
+else if(NET&&ui.f.name&&(inv||store.get('room')))start('player',inv||store.get('room'));
+else render();
+}
+</script></body></html>
